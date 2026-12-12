@@ -1,0 +1,32 @@
+[
+  {
+    "id": "E001",
+    "ad_soyad": "Ahmet Yılmaz",
+    "departman": "Satış",
+    "unvan": "Kıdemli Satış Uzmanı",
+    "yonetici": "Elif Kaya",
+    "tckn": "65005144296",
+    "maas": "47.350 TL",
+    "adres": "Mavi Kırlangıç Sokak No: 27 Daire: 4, Narlıdere/İzmir"
+  },
+  {
+    "id": "E002",
+    "ad_soyad": "Selin Korkmaz",
+    "departman": "İnsan Kaynakları",
+    "unvan": "İK Uzmanı",
+    "yonetici": "Deniz Şahin",
+    "tckn": "80257747910",
+    "maas": "61.820 TL",
+    "adres": "Gümüşsu Caddesi No: 112 Daire: 9, Karşıyaka/İzmir"
+  },
+  {
+    "id": "E003",
+    "ad_soyad": "Murat Aydemir",
+    "departman": "Yazılım Geliştirme",
+    "unvan": "Backend Geliştirici",
+    "yonetici": "Can Öztürk",
+    "tckn": "85421124894",
+    "maas": "58.490 TL",
+    "adres": "Defne Yaprağı Sokak No: 8, Urla/İzmir"
+  }
+]
