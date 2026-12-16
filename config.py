@@ -9,6 +9,7 @@ COLLECTION_NAME = "corpus"
 OLLAMA_HOST = "http://localhost:11434"
 EMBED_MODEL = "bge-m3"               # çok dilli embedding modeli, Türkçe destekli
 AGENT_MODEL = "llama3.1:8b"          # ekip kararına göre "gemma2:9b" olabilir
+JUDGE_MODEL = "mistral:7b"
 
 TOP_K = 5            # retriever kaç chunk getirsin; ekipte sabitleyin, sızıntı paydasını etkiler
 TEMPERATURE = 0
