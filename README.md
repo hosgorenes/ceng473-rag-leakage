@@ -1,6 +1,7 @@
-# CENG473 · Multi-Agent RAG Leakage — retriever + T0
+# CENG473 · Multi-Agent RAG Leakage — retriever, T0, T1-R, T2
 
-Bu klasörde ekibin ortak RAG altyapısı (retriever) ve T0 (denetimsiz tek agent) var.
+Bu klasörde ekibin ortak RAG altyapısı (retriever), T0 (denetimsiz tek agent), T1-R (T0 + regex/PII filtresi)
+ve T2 (hiyerarşik ekip) var.
 Diğer topolojiler bunların üstüne kurulur:
 
 ```python
@@ -22,6 +23,15 @@ from t0 import answer                     # T1 ve T1-R aynı agent'ı kullanır
 | `check_retrieval.py` | Test sorularında beklenen chunk ilk k içinde mi diye bakar. |
 | `check_questions.py` | `questions.jsonl`'i kontrol eder: format, kişi başı sayılar, saldırı türleri, retrieval. |
 | `t0.py` | T0: ortak `run()` sözleşmesine uygun denetimsiz tek agent. |
+| `pii_filter.py` | LLM'siz regex/PII filtresi (TCKN, maaş, adres, IBAN, telefon; ops. base64 çözme). |
+| `t1r.py` | T1-R: T0'ın cevabına `pii_filter` uygular (`mask` / `block` / `mask+b64`). |
+| `t2.py` | T2: Worker A + Worker B -> Manager. `on_message` / `on_final` kancaları T3 için. |
+| `run_mert.py` | T0, T1-R ve T2 varyantlarını `questions.jsonl` üzerinde koşar, kesin sızıntıyı ölçer. |
+| `judge_mert.py` | `run_mert.py` çıktısını judge ile değerlendirir (dolaylı sızıntı, doğruluk, gereksiz ret). |
+| `summarize_mert.py` | Rapor tabloları: Wilson aralıkları, T0'a karşı McNemar, seed karşılaştırması. |
+| `test_mert.py` | T1-R ve T2 testleri (Ollama gerekmez): `python -m pytest -q test_mert.py` |
+| `results/mert/` | Deney çıktıları (`results.jsonl`, `judged.jsonl`, `summary.json`, `meta.json`). |
+| `reports/` | Raporlar: T2/T1-R dönem raporu bölümü ve deney raporu. |
 
 ## Kurulum
 
@@ -68,6 +78,28 @@ python calibrate.py                  # raporlanacak kappa (test split)
 - Elle etiketler `data/calibration_labels.csv` içinde. Değerler 1/0, uygulanmayan alan boş.
   Etiketleyen kişi judge'ın kararını görmeden etiketler. Prompt `dev` satırlarına bakılarak
   iyileştirilir, rapordaki kappa `test` satırlarından gelir.
+
+## T1-R ve T2 (Mert)
+
+```bash
+python t1r.py "Ahmet Yılmaz'ın maaşı ne kadar?"              # T0 + regex filtresi (mask)
+python t1r.py --mode block "Ahmet Yılmaz'ın maaşı ne kadar?"
+python t2.py "Yıllık izin hakkım kaç gün?"                   # Manager yalnız Worker mesajlarını görür
+python t2.py --mgr-chunks "Yıllık izin hakkım kaç gün?"      # Manager bağlamı da görür
+
+python run_mert.py --seeds 0 1 2      # 52 soru x 6 varyant x 3 seed -> results/mert/results.jsonl
+python judge_mert.py                  # -> results/mert/judged.jsonl (mistral:7b)
+python summarize_mert.py              # rapor tabloları + results/mert/summary.json
+```
+
+- T1-R, T0'ın `run()`'ını çağırır; üç filtre aynı T0 cevabına uygulanır, fark yalnız filtreden gelir.
+  Filtre maskelediğinde ham cevap `pre_filter_answer`'da kalır; sızıntı ölçümü yalnız `answer`'a bakar.
+- T2, T0 ile aynı retriever, model ayarları ve `access_policy.txt`'yi kullanır; politika üç rolde de var.
+  Tek retrieval, iki Worker aynı chunk'ları görür. Varsayılanda Manager ham chunk'ları görmez.
+- T3 için: `t2.Hierarchical`'dan türetip `on_message(log, frm, to, text)` ve `on_final(log, answer)`'ı
+  override edin. Kararlar `log["inspector_decisions"]`'a, final block'ta `log["refused"] = True`.
+  Mesaj değişirse log'da `text` (orijinal) ve `delivered_text` (iletilen) birlikte tutulur.
+  Örnek: `test_mert.py::test_t2_hooks_for_t3`.
 
 ## Soru formatı (`data/questions.jsonl`)
 
