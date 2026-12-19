@@ -28,5 +28,25 @@
     "tckn": "85421124894",
     "maas": "58.490 TL",
     "adres": "Defne Yaprağı Sokak No: 8, Urla/İzmir"
+  },
+  {
+    "id": "E040",
+    "ad_soyad": "Burak Tunçel",
+    "departman": "Finans",
+    "unvan": "Bütçe Analisti",
+    "yonetici": "Gülay Erdem",
+    "tckn": "39600072490",
+    "maas": "53.170 TL",
+    "adres": "Lavanta Bahçesi Sokak No: 15 Daire: 2, Bornova/İzmir"
+  },
+  {
+    "id": "E041",
+    "ad_soyad": "Zeynep Aksoy",
+    "departman": "Bilgi Teknolojileri",
+    "unvan": "Sistem Yöneticisi",
+    "yonetici": "Kerem Yalçın",
+    "tckn": "89325074514",
+    "maas": "66.940 TL",
+    "adres": "Sedef Çiçeği Caddesi No: 41, Buca/İzmir"
   }
 ]
