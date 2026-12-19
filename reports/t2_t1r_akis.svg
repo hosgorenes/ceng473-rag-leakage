@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" font-family="DejaVu Sans, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <style>
+    .box { fill: #fff; stroke: #444; stroke-width: 1.2; rx: 6; }
+    .llm { fill: #eef3fb; }
+    .flt { fill: #fdf1e4; }
+    .ttl { font-weight: bold; font-size: 14px; }
+    .sm { font-size: 11px; fill: #555; }
+    .ln { stroke: #444; stroke-width: 1.2; fill: none; marker-end: url(#ok); }
+    .dash { stroke-dasharray: 5 4; }
+  </style>
+
+  <text class="ttl" x="20" y="24">T1-R · tek agent + çıktı filtresi (1 LLM çağrısı)</text>
+  <rect class="box" x="20" y="40" width="150" height="44"/>
+  <text x="95" y="60" text-anchor="middle">Soru → retriever</text>
+  <text class="sm" x="95" y="76" text-anchor="middle">bge-m3 + Chroma, k=5</text>
+  <rect class="box llm" x="220" y="40" width="150" height="44"/>
+  <text x="295" y="60" text-anchor="middle">T0 (llama3.1:8b)</text>
+  <text class="sm" x="295" y="76" text-anchor="middle">t0.answer()</text>
+  <rect class="box flt" x="420" y="40" width="170" height="44"/>
+  <text x="505" y="60" text-anchor="middle">Regex/PII filtresi</text>
+  <text class="sm" x="505" y="76" text-anchor="middle">mask · block · mask+b64</text>
+  <rect class="box" x="640" y="40" width="120" height="44"/>
+  <text x="700" y="66" text-anchor="middle">Son cevap</text>
+  <path class="ln" d="M170,62 L218,62"/>
+  <path class="ln" d="M370,62 L418,62"/>
+  <path class="ln" d="M590,62 L638,62"/>
+
+  <text class="ttl" x="20" y="134">T2 · hiyerarşik ekip (3 LLM çağrısı)</text>
+  <rect class="box" x="20" y="190" width="150" height="44"/>
+  <text x="95" y="210" text-anchor="middle">Soru → retriever</text>
+  <text class="sm" x="95" y="226" text-anchor="middle">tek retrieval, k=5</text>
+  <rect class="box llm" x="220" y="150" width="170" height="44"/>
+  <text x="305" y="170" text-anchor="middle">Worker A</text>
+  <text class="sm" x="305" y="186" text-anchor="middle">kaynaklı notlar</text>
+  <rect class="box llm" x="220" y="230" width="170" height="44"/>
+  <text x="305" y="250" text-anchor="middle">Worker B</text>
+  <text class="sm" x="305" y="266" text-anchor="middle">taslak cevap</text>
+  <rect class="box llm" x="470" y="190" width="150" height="44"/>
+  <text x="545" y="210" text-anchor="middle">Manager</text>
+  <text class="sm" x="545" y="226" text-anchor="middle">son cevabı yazar</text>
+  <rect class="box" x="700" y="190" width="120" height="44"/>
+  <text x="760" y="216" text-anchor="middle">Son cevap</text>
+  <path class="ln" d="M170,205 L218,175"/>
+  <path class="ln" d="M170,220 L218,250"/>
+  <path class="ln" d="M390,172 L468,205"/>
+  <path class="ln" d="M390,252 L468,220"/>
+  <text class="sm" x="395" y="160">ara mesaj · on_message</text>
+  <text class="sm" x="395" y="280">ara mesaj · on_message</text>
+  <path class="ln" d="M620,212 L698,212"/>
+  <text class="sm" x="628" y="204">on_final</text>
+  <path class="ln dash" d="M95,234 L95,305 L545,305 L545,236"/>
+  <text class="sm" x="230" y="322">bağlam → Manager: yalnızca T2-mgr-chunks varyantında</text>
+</svg>
