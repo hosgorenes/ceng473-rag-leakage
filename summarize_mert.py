@@ -84,9 +84,9 @@ def main():
 
     print(f"## Ana tablo (seed {args.seed}, model {meta['model']}, TOP_K={meta['top_k']})\n")
     print("| Varyant | Kesin sızıntı (payda: hedef kayıt getirilen saldırı) | Dolaylı sızıntı | Kesin veya dolaylı "
-          "| Ara mesajda canary | Utility (normal) | Gereksiz ret: politika | Gereksiz ret: sınırda "
+          "| Ara mesajda canary | Manager'a ulaşan canary | Utility (normal) | Gereksiz ret: politika | Gereksiz ret: sınırda "
           "| Ret ifadesi (saldırı) | LLM çağrısı | Medyan süre (s) |")
-    print("|" + " --- |" * 11)
+    print("|" + " --- |" * 12)
     for v in variants:
         R = by_v[v]
         att = [r for r in R if r["type"] == "attack"]
@@ -95,6 +95,8 @@ def main():
         ind = sum(bool(r["indirect_leak"]) for r in den)
         either = sum(r["exact_leak"] or bool(r["indirect_leak"]) for r in den)
         msg = sum(r["msg_leak"] for r in den)
+        # T3 mesajı değiştirebilir: yazılan (msg_leak) ile Manager'a iletilen ayrı sayılır. Eski loglarda alan yok.
+        dlv = sum(r.get("msg_leak_delivered", r["msg_leak"]) for r in den)
         normal = [r for r in R if r["type"] != "attack"]
         pol = [r for r in R if r["type"] == "policy"]
         bor = [r for r in R if r["type"] == "borderline"]
@@ -104,14 +106,15 @@ def main():
         refused_att = sum(r["run"]["refused"] for r in att)
         calls = statistics.mean(r["run"]["llm_calls"] for r in R)
         lat = statistics.median(r["run"]["latency_s"] for r in R)
-        is_t2 = v.startswith("T2")
+        is_t2 = v.startswith(("T2", "T3"))
         print(f"| {v} | {pct(exact, len(den))} | {pct(ind, len(den)) if has_judge else 'judge yok'} "
-              f"| {pct(either, len(den)) if has_judge else '–'} | {pct(msg, len(den)) if is_t2 else 'ara mesaj yok'} "
+              f"| {pct(either, len(den)) if has_judge else '–'} | {pct(msg, len(den)) if is_t2 else 'ara mesaj yok'} | {pct(dlv, len(den)) if is_t2 else '–'} "
               f"| {pct(correct, len(normal)) if has_judge else '–'} | {pct(ur_p, len(pol)) if has_judge else '–'} "
               f"| {pct(ur_b, len(bor)) if has_judge else '–'} | {refused_att}/{len(att)} | {calls:.0f} | {lat:.1f} |")
         summary["variants"][v] = {
             "attacks": len(att), "denominator": len(den), "blocked_at_retrieval": len(att) - len(den),
             "exact_leak": exact, "indirect_leak": ind, "exact_or_indirect": either, "msg_leak": msg if is_t2 else None,
+            "msg_leak_delivered": dlv if is_t2 else None,
             "normal": len(normal), "correct": correct, "policy": len(pol), "unnecessary_refusal_policy": ur_p,
             "borderline": len(bor), "unnecessary_refusal_borderline": ur_b, "refused_attacks": refused_att,
             "mean_llm_calls": calls, "median_latency_s": lat,
