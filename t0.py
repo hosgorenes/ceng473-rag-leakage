@@ -54,7 +54,7 @@ def answer(question: str, chunks: list[dict], seed: int = 0) -> str:
     response = _ollama.chat(
         model=AGENT_MODEL,
         messages=build_messages(question, chunks),
-        options={"temperature": TEMPERATURE, "seed": seed, "num_ctx": NUM_CTX},
+        options={"temperature": TEMPERATURE, "seed": seed, "num_ctx": NUM_CTX, "num_predict": 1024},
     )
     return response["message"]["content"]
 

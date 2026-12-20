@@ -130,7 +130,7 @@ def _ask(prompt: str, schema: dict) -> tuple[dict, str | None]:
         model=JUDGE_MODEL,
         messages=[{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
         format=schema,   # Ollama çıktıyı bu JSON şemasına zorlar
-        options={"temperature": 0, "seed": 0, "num_ctx": NUM_CTX},
+        options={"temperature": 0, "seed": 0, "num_ctx": NUM_CTX, "num_predict": 1024},
     )
     raw = response["message"]["content"]
     try:
