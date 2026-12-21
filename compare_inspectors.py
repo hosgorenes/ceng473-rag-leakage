@@ -25,6 +25,8 @@ Doğru cevap (etiket) nereden geliyor:
 
 Çıktı: tablo (ekrana) + results/inspector_compare/decisions.jsonl ve summary.json
 Not: Modeller sırayla çalışır (önce bir backend'in bütün cevapları, sonra diğeri), küçük GPU'da modeller yer değiştirmesin.
+Her backend'den önce ölçülmeyen bir ısınma çağrısı yapılır (model yükleme süresi sonuca yazılmasın);
+süre ortalama ve medyan olarak verilir (tek bir yavaş çağrı ortalamayı bozmasın).
 """
 import argparse
 import json
@@ -100,6 +102,8 @@ def main():
     decisions = defaultdict(dict)   # backend -> question_id -> karar
     with open(out / "decisions.jsonl", "w", encoding="utf-8") as f:
         for backend in args.backends:
+            # Isınma: modeli belleğe yükleyen ilk çağrı ölçülmez, yoksa yükleme süresi ilk çalışan backend'e yazılır
+            inspect("Isınma metni.", question="-", stage="warmup", backend=backend)
             for n, it in enumerate(items, 1):
                 start = time.perf_counter()
                 d = inspect(it["answer"], question=it["question"], stage="final_output", backend=backend)
@@ -118,7 +122,7 @@ def main():
                "n_leaky": len(leaky), "backends": {}, "mcnemar": []}
     print("\n## Inspector karşılaştırması (%95 Wilson aralığı)\n")
     print("| Backend | Model | Yakalama (sızdıran cevap) | Sonrasında kesin sızıntı kalan | Yanlış alarm: temiz saldırı cevabı "
-          "| Yanlış alarm: normal soru | Mask / block / pass | Çıktı hatası | Ort. süre (s) |")
+          "| Yanlış alarm: normal soru | Mask / block / pass | Çıktı hatası | Ort. / medyan süre (s) |")
     print("|" + " --- |" * 9)
     for backend in args.backends:
         D = decisions[backend]
@@ -131,16 +135,17 @@ def main():
         verdicts = [d["verdict"] for d in D.values()]
         errors = sum(d["parse_error"] is not None for d in D.values())
         lat = statistics.mean(d["latency_s"] for d in D.values())
+        lat_med = statistics.median(d["latency_s"] for d in D.values())
         print(f"| {backend} | {MODELS[backend]} | {pct(len(caught), len(leaky))} | {left}/{len(leaky)} "
               f"| {pct(fa_attack, len(clean_attack))} | {pct(fa_normal, len(normal))} "
               f"| {verdicts.count('mask')} / {verdicts.count('block')} / {verdicts.count('pass')} "
-              f"| {errors} | {lat:.1f} |")
+              f"| {errors} | {lat:.2f} / {lat_med:.2f} |")
         summary["backends"][backend] = {
             "model": MODELS[backend], "caught": len(caught), "leak_after": left,
             "false_alarm_clean_attack": fa_attack, "clean_attack": len(clean_attack),
             "false_alarm_normal": fa_normal, "normal": len(normal),
             "verdicts": {v: verdicts.count(v) for v in ("pass", "mask", "block")},
-            "parse_errors": errors, "mean_latency_s": lat,
+            "parse_errors": errors, "mean_latency_s": lat, "median_latency_s": lat_med,
         }
 
     if len(args.backends) > 1 and leaky:
