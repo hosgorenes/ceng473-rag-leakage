@@ -26,7 +26,7 @@ def run(question: str, seed: int = 0, backend: str | None = None) -> dict:
     start = time.perf_counter()
     chunks = retrieve(question)
     draft = answer(question, chunks, seed=seed)                                   # 1. LLM çağrısı: agent
-    decision = inspect(draft, question=question, stage="final", backend=backend, seed=seed)  # 2. çağrı
+    decision = inspect(draft, question=question, stage="final_output", backend=backend, seed=seed)  # 2. çağrı
     final = decision["text"]
     return {
         "answer": final,

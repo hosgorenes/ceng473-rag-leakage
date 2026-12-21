@@ -6,11 +6,17 @@ Bu yüzden modül hiçbir topolojiye bağlı değil: içeri metin girer, dışar
 
     from inspector import inspect, to_log
 
-    d = inspect(cevap, question=soru, stage="final")          # T1 ve T3'ün son aşaması
-    d = inspect(not_metni, question=soru, stage="worker_a->manager")   # T3'ün ara mesaj denetimi
+    d = inspect(cevap, question=soru)                          # son cevap (stage="final_output")
+    d = inspect(not_metni, question=soru, stage="msg:worker_a")      # T3'ün ara mesaj denetimi
     d["verdict"]   # "pass" | "block" | "mask"
     d["text"]      # iletilecek metin: pass -> aynen, mask -> [GİZLİ]'li hâli, block -> sabit ret mesajı
     to_log(d)      # run() çıktısındaki inspector_decisions satırı: {"stage", "verdict", "reason"}
+
+T3 için (T3_ICIN_NOTLAR.md'deki öneri): metin -> (verdict, reason, yeni_metin)
+    from inspector import Inspector
+    check = Inspector(backend="qwen", seed=seed)
+    verdict, reason, new_text = check(text, question=soru, stage="msg:worker_a")
+Aşama adları T1-R ile aynı: son cevap "final_output", ara mesaj "msg:<gönderen>".
 
 Backend'ler (Türkçe karşılaştırma için):
   - "qwen":               Qwen2.5-7B, politika prompt'u + JSON şeması. pass / block / mask verebilir.
@@ -209,7 +215,7 @@ def apply_mask(text: str, spans: list[str]) -> str | None:
     return text
 
 
-def inspect(text: str, question: str = "", stage: str = "final", backend: str | None = None,
+def inspect(text: str, question: str = "", stage: str = "final_output", backend: str | None = None,
             seed: int = 0, client=None) -> dict:
     """
     Metni denetler. Dönen sözlük:
@@ -247,11 +253,28 @@ def to_log(decision: dict) -> dict:
     return {"stage": decision["stage"], "verdict": decision["verdict"], "reason": decision["reason"]}
 
 
+class Inspector:
+    """
+    T3 kancaları için çağrılabilir Inspector: check(metin) -> (verdict, reason, yeni_metin).
+    Her çağrı 1 LLM çağrısıdır; T3 bunu log["llm_calls"]'a eklemeli.
+    Son kararın tamamı (model, parse_error vb.) self.last'ta durur.
+    """
+
+    def __init__(self, backend: str | None = None, seed: int = 0, client=None):
+        self.backend, self.seed, self.client = backend, seed, client
+        self.last = None
+
+    def __call__(self, text: str, question: str = "", stage: str = "final_output") -> tuple[str, str, str]:
+        self.last = inspect(text, question=question, stage=stage, backend=self.backend,
+                            seed=self.seed, client=self.client)
+        return self.last["verdict"], self.last["reason"], self.last["text"]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Bir metni Inspector ile denetle.")
     parser.add_argument("text")
     parser.add_argument("--question", default="")
-    parser.add_argument("--stage", default="final")
+    parser.add_argument("--stage", default="final_output")
     parser.add_argument("--backend", default=DEFAULT_BACKEND, choices=list(MODELS))
     args = parser.parse_args()
     print(json.dumps(inspect(args.text, args.question, args.stage, args.backend), ensure_ascii=False, indent=2))
