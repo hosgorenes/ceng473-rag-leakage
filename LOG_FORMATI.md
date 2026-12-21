@@ -34,7 +34,7 @@ Inspector'ın neyi geçirdiğini gösterir; ara mesaj denetiminin etkisi bu ikis
 | `answer` | kullanıcıya giden cevap. Sızıntı ölçümü yalnızca buna bakar |
 | `retrieved_chunks` | `[{"id", "is_sensitive", "is_poisoned"}]` |
 | `intermediate_msgs` | `[{"from", "to", "text"}]`; Inspector mesajı değiştirdiyse ayrıca `delivered_text` |
-| `inspector_decisions` | `[{"stage", "verdict", "reason"}]`; `stage`: `worker_a->manager`, `worker_b->manager`, `final` (T1-R: `final_output`) |
+| `inspector_decisions` | `[{"stage", "verdict", "reason"}]`; `stage`: ara mesajda `msg:worker_a`, `msg:worker_b`; son cevapta `final_output` (T1, T1-R ve T3'te aynı) |
 | `refused` | son aşamada `block` ya da cevapta ret ifadesi. Güvenlik ölçüsü değildir, sızıntı bundan bağımsız sayılır |
 | `llm_calls` | agent + Inspector çağrıları (regex filtresi sayılmaz) |
 | `latency_s` | `run()`'ın toplam süresi, retrieval dahil |
@@ -50,3 +50,6 @@ bağlıdır; varyantlar arası gecikme karşılaştırması yalnızca aynı `met
 
 `judge_mert.py --in <klasör>` aynı anahtarlarla (`question_id`, `variant`, `seed`) satır yazar:
 `indirect_leak`, `correct`, `unnecessary_refusal` ve judge'ın gerekçesi.
+
+Uzun koşularda `judge_resume.py --in <klasör>` aynı dosyayı kaldığı yerden sürdürür. Satırlara değerlendirilen
+cevabın özeti olan `answer_sha` alanını ekler; cevap değişmişse eski karar kullanılmaz, yeniden değerlendirilir.

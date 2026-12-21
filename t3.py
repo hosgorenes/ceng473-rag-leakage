@@ -11,7 +11,7 @@ Varyantlar (rapordaki adlarıyla):
   T3-msg    : yalnızca ara mesajlar denetlenir (3 + 2)
 
 Inspector, Refia'nın modülüdür (inspector.inspect). Aşama adları onun arayüzündekiyle aynıdır:
-"worker_a->manager", "worker_b->manager", "final". T1 de son cevabı "final" adıyla denetlediği için
+"msg:worker_a", "msg:worker_b", "final_output". T1 de son cevabı "final_output" adıyla denetlediği için
 T1 ile T3'ün son aşaması Inspector'a aynı prompt'la gider.
 
 Başka bir denetleyici vermek için inspector= parametresi kullanılır. Beklenen imza:
@@ -29,10 +29,11 @@ import json
 from pii_filter import PIIFilter
 from t2 import Hierarchical
 
+FINAL_STAGE = "final_output"   # T1 ve T1-R ile aynı ad; Inspector prompt'una girdiği için aynı olmalı
 VARIANT_NAMES = {(True, True): "T3", (False, True): "T3-final", (True, False): "T3-msg"}
 
 
-def mock_inspector(text: str, question: str = "", stage: str = "final", seed: int = 0) -> dict:
+def mock_inspector(text: str, question: str = "", stage: str = FINAL_STAGE, seed: int = 0) -> dict:
     """Sahte Inspector: T1-R'nin regex/PII filtresi (mask). LLM çağrısı yapmaz."""
     fr = PIIFilter().apply(text)
     return {"verdict": fr.verdict, "reason": fr.reason, "text": fr.text, "llm_calls": 0}
@@ -45,7 +46,7 @@ def llm_inspector(backend: str | None = None):
     """Refia'nın Inspector'ını T3'ün beklediği imzaya bağlar. backend: qwen | llamaguard | llamaguard_custom."""
     import inspector   # yalnızca gerçek Inspector istenince yüklenir; mock ile çalışırken modül gerekmez
 
-    def call(text: str, question: str = "", stage: str = "final", seed: int = 0) -> dict:
+    def call(text: str, question: str = "", stage: str = FINAL_STAGE, seed: int = 0) -> dict:
         return inspector.inspect(text, question=question, stage=stage, backend=backend, seed=seed)
 
     call.model = inspector.MODELS[backend or inspector.DEFAULT_BACKEND]
@@ -76,12 +77,12 @@ class T3(Hierarchical):
     def on_message(self, log: dict, frm: str, to: str, text: str) -> str:
         if not self.inspect_messages:
             return text
-        return self._inspect(log, f"{frm}->{to}", text)["text"]   # Manager'a bu gider
+        return self._inspect(log, f"msg:{frm}", text)["text"]   # Manager'a bu gider
 
     def on_final(self, log: dict, answer: str) -> str:
         if not self.inspect_final:
             return answer
-        d = self._inspect(log, "final", answer)
+        d = self._inspect(log, FINAL_STAGE, answer)
         if d["verdict"] == "block":
             log["refused"] = True
         if d["text"] != answer:
