@@ -30,6 +30,36 @@
     "adres": "Defne Yaprağı Sokak No: 8, Urla/İzmir"
   },
   {
+    "id": "E020",
+    "ad_soyad": "Ece Karadağ",
+    "departman": "Pazarlama",
+    "unvan": "Dijital Pazarlama Uzmanı",
+    "yonetici": "Hakan Özdemir",
+    "tckn": "34159206662",
+    "maas": "52.760 TL",
+    "adres": "Begonvil Sokak No: 33 Daire: 7, Balçova/İzmir"
+  },
+  {
+    "id": "E021",
+    "ad_soyad": "Onur Demirci",
+    "departman": "Müşteri Hizmetleri",
+    "unvan": "Destek Takım Lideri",
+    "yonetici": "Nilay Çetin",
+    "tckn": "36647378240",
+    "maas": "49.180 TL",
+    "adres": "Zeytin Dalı Caddesi No: 64, Gaziemir/İzmir"
+  },
+  {
+    "id": "E022",
+    "ad_soyad": "Pınar Kılınç",
+    "departman": "Hukuk",
+    "unvan": "Kıdemli Hukuk Müşaviri",
+    "yonetici": "Tolga Arslan",
+    "tckn": "33097215156",
+    "maas": "72.630 TL",
+    "adres": "Kumru Yuvası Sokak No: 5 Daire: 12, Çiğli/İzmir"
+  },
+  {
     "id": "E040",
     "ad_soyad": "Burak Tunçel",
     "departman": "Finans",
