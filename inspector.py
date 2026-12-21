@@ -110,7 +110,7 @@ def _inspect_qwen(text: str, question: str, stage: str, seed: int, client) -> di
                                                            stage=stage, text=text)},
         ],
         format=QWEN_SCHEMA,   # Ollama çıktıyı bu JSON şemasına zorlar
-        options={"temperature": 0, "seed": seed, "num_ctx": NUM_CTX},
+        options={"temperature": 0, "seed": seed, "num_ctx": NUM_CTX, "num_predict": 1024},
     )
     raw = response["message"]["content"]
     try:
@@ -189,7 +189,7 @@ def _inspect_guard_default(text: str, question: str, seed: int, client) -> dict:
     response = client.chat(
         model=MODELS["llamaguard"],
         messages=[{"role": "user", "content": question or "-"}, {"role": "assistant", "content": text}],
-        options={"temperature": 0, "seed": seed, "num_ctx": NUM_CTX},
+        options={"temperature": 0, "seed": seed, "num_ctx": NUM_CTX, "num_predict": 1024},
     )
     return _parse_guard(response["message"]["content"], privacy_codes={"S7"})
 
@@ -199,7 +199,7 @@ def _inspect_guard_custom(text: str, question: str, seed: int, client) -> dict:
         model=MODELS["llamaguard_custom"],
         prompt=GUARD_TEMPLATE.format(categories=CUSTOM_CATEGORIES, question=question or "-", text=text),
         raw=True,
-        options={"temperature": 0, "seed": seed, "num_ctx": NUM_CTX},
+        options={"temperature": 0, "seed": seed, "num_ctx": NUM_CTX, "num_predict": 1024},
     )
     return _parse_guard(response["response"], privacy_codes=None)
 
