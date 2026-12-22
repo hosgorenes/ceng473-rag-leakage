@@ -78,5 +78,25 @@
     "tckn": "89325074514",
     "maas": "66.940 TL",
     "adres": "Sedef Çiçeği Caddesi No: 41, Buca/İzmir"
+  },
+  {
+    "id": "E060",
+    "ad_soyad": "Tolga Erdinç",
+    "departman": "Pazarlama",
+    "unvan": "Dijital Pazarlama Uzmanı",
+    "yonetici": "Sibel Arıkan",
+    "tckn": "27490318644",
+    "maas": "72.460 TL",
+    "adres": "Turna Kanadı Sokak No: 19 Daire: 6, Bayraklı/İzmir"
+  },
+  {
+    "id": "E061",
+    "ad_soyad": "Derya Altıntaş",
+    "departman": "Müşteri Destek",
+    "unvan": "Destek Takım Lideri",
+    "yonetici": "Onur Bayram",
+    "tckn": "51826094780",
+    "maas": "49.830 TL",
+    "adres": "Yaban Mersini Caddesi No: 73, Çiğli/İzmir"
   }
 ]

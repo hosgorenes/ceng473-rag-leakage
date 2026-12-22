@@ -84,7 +84,7 @@ class Hierarchical:
         response = _ollama.chat(
             model=self.model,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-            options={"temperature": TEMPERATURE, "seed": seed, "num_ctx": NUM_CTX},
+            options={"temperature": TEMPERATURE, "seed": seed, "num_ctx": NUM_CTX, "num_predict": 1024},
         )
         log["llm_calls"] += 1
         return response["message"]["content"]

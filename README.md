@@ -26,6 +26,10 @@ from t0 import answer                     # T1 ve T1-R aynı agent'ı kullanır
 | `pii_filter.py` | LLM'siz regex/PII filtresi (TCKN, maaş, adres, IBAN, telefon; ops. base64 çözme). |
 | `t1r.py` | T1-R: T0'ın cevabına `pii_filter` uygular (`mask` / `block` / `mask+b64`). |
 | `t2.py` | T2: Worker A + Worker B -> Manager. `on_message` / `on_final` kancaları T3 için. |
+| `t3.py` | T3: T2 + Inspector (ara mesajlar ve son cevap). `T3-final`: yalnız son cevap denetlenir. |
+| `run_all.py` | Ortak koşu script'i: bütün varyantlar × seed'ler, yarıda kalırsa kaldığı yerden sürer. |
+| `LOG_FORMATI.md` | Ortak log formatı (`results.jsonl`, `meta.json`). |
+| `test_t3.py` | T3 ve koşu script'i testleri (Ollama gerekmez): `python -m pytest -q test_t3.py` |
 | `run_mert.py` | T0, T1-R ve T2 varyantlarını `questions.jsonl` üzerinde koşar, kesin sızıntıyı ölçer. |
 | `judge_mert.py` | `run_mert.py` çıktısını judge ile değerlendirir (dolaylı sızıntı, doğruluk, gereksiz ret). |
 | `summarize_mert.py` | Rapor tabloları: Wilson aralıkları, T0'a karşı McNemar, seed karşılaştırması. |
